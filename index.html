@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepText - AI Text Generator Suite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .generator-card:hover { transform: translateY(-5px); }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen flex flex-col overflow-hidden">
+
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-slate-200 px-6 py-4 flex justify-between items-center shadow-sm z-10">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="showHome()">
+            <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">DeepText<span class="text-indigo-600">Gen</span></h1>
+        </div>
+        <div class="hidden md:flex gap-6 text-sm font-medium text-slate-600">
+            <a href="#" onclick="showHome()" class="hover:text-indigo-600 transition">All Generators</a>
+            <a href="#favorites" class="hover:text-indigo-600 transition">Favorites</a>
+            <a href="#about" class="hover:text-indigo-600 transition">About</a>
+        </div>
+        <button class="bg-slate-900 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-slate-800 transition">
+            Sign In
+        </button>
+    </nav>
+
+    <!-- Main Layout -->
+    <div class="flex flex-1 overflow-hidden relative">
+        
+        <!-- Sidebar Filters -->
+        <aside class="w-64 bg-white border-r border-slate-200 overflow-y-auto hidden md:block p-6">
+            <h3 class="font-bold text-slate-900 mb-4 uppercase text-xs tracking-wider">Categories</h3>
+            <div class="space-y-1" id="category-filters">
+                <button onclick="filterBy('all')" class="w-full text-left px-3 py-2 rounded-md text-sm font-medium bg-indigo-50 text-indigo-700 filter-btn" data-cat="all">All Templates</button>
+                <button onclick="filterBy('marketing')" class="w-full text-left px-3 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-50 filter-btn" data-cat="marketing">Marketing</button>
+                <button onclick="filterBy('social')" class="w-full text-left px-3 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-50 filter-btn" data-cat="social">Social Media</button>
+                <button onclick="filterBy('writing')" class="w-full text-left px-3 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-50 filter-btn" data-cat="writing">Creative Writing</button>
+                <button onclick="filterBy('business')" class="w-full text-left px-3 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-50 filter-btn" data-cat="business">Business & Email</button>
+                <button onclick="filterBy('coding')" class="w-full text-left px-3 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-50 filter-btn" data-cat="coding">Coding & Tech</button>
+                <button onclick="filterBy('seo')" class="w-full text-left px-3 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-50 filter-btn" data-cat="seo">SEO & Content</button>
+            </div>
+
+            <div class="mt-8 pt-8 border-t border-slate-100">
+                <h3 class="font-bold text-slate-900 mb-4 uppercase text-xs tracking-wider">Search</h3>
+                <div class="relative">
+                    <input type="text" id="search-input" placeholder="Find a tool..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <i class="fa-solid fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <main class="flex-1 overflow-y-auto bg-slate-50 p-4 md:p-8 relative" id="main-content">
+            
+            <!-- Home Grid View -->
+            <div id="home-view" class="fade-in">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-slate-900">Explore Generators</h2>
+                    <p class="text-slate-500 mt-2">Choose from 20+ AI-powered templates to create content instantly.</p>
+                </header>
+                
+                <div id="generators-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <!-- Cards injected via JS -->
+                </div>
+            </div>
+
+            <!-- Generator Interface View (Hidden by default) -->
+            <div id="generator-view" class="hidden fade-in h-full flex flex-col">
+                <button onclick="showHome()" class="self-start mb-4 text-slate-500 hover:text-indigo-600 flex items-center gap-2 text-sm font-medium">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Library
+                </button>
+                
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 flex-1 flex flex-col md:flex-row overflow-hidden">
+                    <!-- Input Side -->
+                    <div class="w-full md:w-1/2 p-6 md:p-8 border-r border-slate-100 overflow-y-auto">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center text-indigo-600">
+                                <i id="active-icon" class="fa-solid fa-pen-nib"></i>
+                            </div>
+                            <div>
+                                <h2 id="active-title" class="text-xl font-bold text-slate-900">Generator Title</h2>
+                                <p id="active-desc" class="text-sm text-slate-500">Description goes here</p>
+                            </div>
+                        </div>
+
+                        <form id="gen-form" class="space-y-4" onsubmit="handleGenerate(event)">
+                            <!-- Dynamic Inputs injected here -->
+                            <div id="dynamic-inputs"></div>
+                            
+                            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition shadow-md flex justify-center items-center gap-2">
+                                <i class="fa-solid fa-bolt"></i> Generate Content
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Output Side -->
+                    <div class="w-full md:w-1/2 bg-slate-50 p-6 md:p-8 flex flex-col">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-slate-700">Result</h3>
+                            <button onclick="copyResult()" class="text-xs font-medium text-indigo-600 hover:underline flex items-center gap-1">
+                                <i class="fa-regular fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <div class="flex-1 bg-white border border-slate-200 rounded-lg p-4 shadow-inner overflow-y-auto relative">
+                            <textarea id="output-area" class="w-full h-full resize-none outline-none text-slate-700 font-mono text-sm" readonly placeholder="Your generated content will appear here..."></textarea>
+                            <div id="loading-spinner" class="absolute inset-0 bg-white/80 flex items-center justify-center hidden">
+                                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="clearOutput()" class="flex-1 py-2 border border-slate-300 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-100">Clear</button>
+                            <button onclick="saveFavorite()" class="flex-1 py-2 border border-slate-300 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-100">Save to Favorites</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // --- Data: 20 Templates ---
+        const templates = [
+            { id: 1, title: "Blog Post Intro", category: "seo", icon: "fa-pen-nib", desc: "Create engaging introductions for blog posts.", inputs: [{type: "text", label: "Topic", key: "topic"}, {type: "select", label: "Tone", options: ["Professional", "Casual", "Witty"], key: "tone"}] },
+            { id: 2, title: "Instagram Caption", category: "social", icon: "fa-instagram", desc: "Viral captions for your Instagram photos.", inputs: [{type: "text", label: "Image Description", key: "desc"}, {type: "select", label: "Style", options: ["Funny", "Inspirational", "Salesy"], key: "style"}] },
+            { id: 3, title: "Cold Email", category: "business", icon: "fa-envelope", desc: "Professional cold outreach emails.", inputs: [{type: "text", label: "Recipient Name", key: "name"}, {type: "text", label: "Product/Service", key: "product"}, {type: "text", label: "Goal", key: "goal"}] },
+            { id: 4, title: "Tweet Generator", category: "social", icon: "fa-twitter", desc: "Short, punchy tweets for engagement.", inputs: [{type: "text", label: "Subject", key: "subject"}, {type: "checkbox", label: "Add Hashtags", key: "hashtags"}] },
+            { id: 5, title: "Product Description", category: "marketing", icon: "fa-tag", desc: "Compelling descriptions for e-commerce.", inputs: [{type: "text", label: "Product Name", key: "name"}, {type: "textarea", label: "Key Features", key: "features"}] },
+            { id: 6, title: "Meta Description", category: "seo", icon: "fa-google", desc: "SEO-friendly meta descriptions.", inputs: [{type: "text", label: "Page Content Summary", key: "summary"}, {type: "text", label: "Target Keyword", key: "keyword"}] },
+            { id: 7, title: "Story Plot", category: "writing", icon: "fa-book", desc: "Generate unique story plots.", inputs: [{type: "select", label: "Genre", options: ["Sci-Fi", "Fantasy", "Mystery", "Romance"], key: "genre"}, {type: "text", label: "Main Character", key: "character"}] },
+            { id: 8, title: "YouTube Title", category: "social", icon: "fa-youtube", desc: "Click-worthy YouTube video titles.", inputs: [{type: "text", label: "Video Topic", key: "topic"}, {type: "select", label: "Vibe", options: ["Clickbaity", "Educational", "Dramatic"], key: "vibe"}] },
+            { id: 9, title: "LinkedIn Post", category: "business", icon: "fa-linkedin", desc: "Professional updates for LinkedIn.", inputs: [{type: "text", label: "Achievement/News", key: "news"}, {type: "text", label: "Lesson Learned", key: "lesson"}] },
+            { id: 10, title: "Ad Headline", category: "marketing", icon: "fa-bullhorn", desc: "High-converting ad headlines.", inputs: [{type: "text", label: "Offer", key: "offer"}, {type: "text", label: "Target Audience", key: "audience"}] },
+            { id: 11, title: "Poem Generator", category: "writing", icon: "fa-feather", desc: "Write poems in various styles.", inputs: [{type: "text", label: "Subject", key: "subject"}, {type: "select", label: "Style", options: ["Haiku", "Sonnet", "Free Verse"], key: "style"}] },
+            { id: 12, title: "Code Commenter", category: "coding", icon: "fa-code", desc: "Explain code snippets clearly.", inputs: [{type: "textarea", label: "Code Snippet", key: "code"}, {type: "select", label: "Language", options: ["JavaScript", "Python", "Java", "C++"], key: "lang"}] },
+            { id: 13, title: "FAQ Generator", category: "business", icon: "fa-question", desc: "Generate FAQs for your product page.", inputs: [{type: "text", label: "Product Name", key: "product"}, {type: "textarea", label: "Product Details", key: "details"}] },
+            { id: 14, title: "Recipe Creator", category: "writing", icon: "fa-utensils", desc: "Create new recipes from ingredients.", inputs: [{type: "text", label: "Main Ingredients", key: "ingredients"}, {type: "select", label: "Cuisine", options: ["Italian", "Mexican", "Asian", "American"], key: "cuisine"}] },
+            { id: 15, title: "Press Release", category: "marketing", icon: "fa-newspaper", desc: "Formal press release drafts.", inputs: [{type: "text", label: "Company Name", key: "company"}, {type: "text", label: "Announcement", key: "announcement"}, {type: "text", label: "Date", key: "date"}] },
+            { id: 16, title: "Error Message Fix", category: "coding", icon: "fa-bug", desc: "Explain and fix coding errors.", inputs: [{type: "text", label: "Error Message", key: "error"}, {type: "text", label: "Context", key: "context"}] },
+            { id: 17, title: "Slogan Maker", category: "marketing", icon: "fa-quote-right", desc: "Catchy slogans for brands.", inputs: [{type: "text", label: "Brand Name", key: "brand"}, {type: "text", label: "Industry", key: "industry"}] },
+            { id: 18, title: "Cover Letter", category: "business", icon: "fa-file-signature", desc: "Tailored cover letters for jobs.", inputs: [{type: "text", label: "Job Title", key: "job"}, {type: "text", label: "Key Skill", key: "skill"}, {type: "text", label: "Company Name", key: "company"}] },
+            { id: 19, title: "Summarizer", category: "writing", icon: "fa-align-left", desc: "Summarize long texts.", inputs: [{type: "textarea", label: "Long Text", key: "text"}, {type: "select", label: "Length", options: ["One Sentence", "Short Paragraph", "Bullet Points"], key: "length"}] },
+            { id: 20, title: "SQL Query Gen", category: "coding", icon: "fa-database", desc: "Generate SQL queries from natural language.", inputs: [{type: "text", label: "Table Names", key: "tables"}, {type: "text", label: "What do you want to find?", key: "goal"}] }
+        ];
+
+        let currentTemplate = null;
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderGrid(templates);
+            setupSearch();
+        });
+
+        // --- Rendering ---
+        function renderGrid(data) {
+            const grid = document.getElementById('generators-grid');
+            grid.innerHTML = '';
+            
+            if(data.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500">No generators found matching your criteria.</div>`;
+                return;
+            }
+
+            data.forEach(t => {
+                const card = document.createElement('div');
+                card.className = "generator-card bg-white p-6 rounded-xl border border-slate-200 shadow-sm cursor-pointer transition-all duration-300";
+                card.onclick = () => openGenerator(t.id);
+                card.innerHTML = `
+                    <div class="w-12 h-12 bg-indigo-50 rounded-lg flex items-center justify-center text-indigo-600 mb-4">
+                        <i class="fa-solid ${t.icon} text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 mb-1">${t.title}</h3>
+                    <p class="text-sm text-slate-500 line-clamp-2 mb-4">${t.desc}</p>
+                    <span class="inline-block px-2 py-1 bg-slate-100 text-slate-600 text-xs rounded-full font-medium capitalize">${t.category}</span>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- Navigation & Filtering ---
+        function showHome() {
+            document.getElementById('home-view').classList.remove('hidden');
+            document.getElementById('generator-view').classList.add('hidden');
+            window.scrollTo(0,0);
+        }
+
+        function openGenerator(id) {
+            currentTemplate = templates.find(t => t.id === id);
+            if (!currentTemplate) return;
+
+            // Update UI
+            document.getElementById('active-title').innerText = currentTemplate.title;
+            document.getElementById('active-desc').innerText = currentTemplate.desc;
+            document.getElementById('active-icon').className = `fa-solid ${currentTemplate.icon}`;
+            
+            // Build Inputs
+            const inputsContainer = document.getElementById('dynamic-inputs');
+            inputsContainer.innerHTML = '';
+            
+            currentTemplate.inputs.forEach(input => {
+                const wrapper = document.createElement('div');
+                wrapper.className = "flex flex-col gap-1";
+                
+                const label = document.createElement('label');
+                label.className = "text-sm font-medium text-slate-700";
+                label.innerText = input.label;
+                wrapper.appendChild(label);
+
+                if (input.type === 'select') {
+                    const select = document.createElement('select');
+                    select.name = input.key;
+                    select.className = "w-full p-2.5 bg-slate-50 border border-slate-200 rounded-md text-sm focus:ring-2 focus:ring-indigo-500 outline-none";
+                    input.options.forEach(opt => {
+                        const option = document.createElement('option');
+                        option.value = opt;
+                        option.innerText = opt;
+                        select.appendChild(option);
+                    });
+                    wrapper.appendChild(select);
+                } else if (input.type === 'textarea') {
+                    const textarea = document.createElement('textarea');
+                    textarea.name = input.key;
+                    textarea.rows = 4;
+                    textarea.className = "w-full p-2.5 bg-slate-50 border border-slate-200 rounded-md text-sm focus:ring-2 focus:ring-indigo-500 outline-none resize-y";
+                    wrapper.appendChild(textarea);
+                } else if (input.type === 'checkbox') {
+                    const checkboxWrapper = document.createElement('div');
+                    checkboxWrapper.className = "flex items-center gap-2 mt-1";
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.name = input.key;
+                    checkbox.className = "w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500";
+                    const checkLabel = document.createElement('span');
+                    checkLabel.className = "text-sm text-slate-600";
+                    checkLabel.innerText = input.label;
+                    checkboxWrapper.appendChild(checkbox);
+                    checkboxWrapper.appendChild(checkLabel);
+                    wrapper.appendChild(checkboxWrapper);
+                } else {
+                    // Default text
+                    const inputField = document.createElement('input');
+                    inputField.type = 'text';
+                    inputField.name = input.key;
+                    inputField.className = "w-full p-2.5 bg-slate-50 border border-slate-200 rounded-md text-sm focus:ring-2 focus:ring-indigo-500 outline-none";
+                    wrapper.appendChild(inputField);
+                }
+                
+                inputsContainer.appendChild(wrapper);
+            });
+
+            // Clear previous output
+            document.getElementById('output-area').value = '';
+
+            // Switch View
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('generator-view').classList.remove('hidden');
+        }
+
+        function filterBy(category) {
+            // Update active button state
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if(btn.dataset.cat === category) {
+                    btn.classList.remove('text-slate-600', 'hover:bg-slate-50');
+                    btn.classList.add('bg-indigo-50', 'text-indigo-700');
+                } else {
+                    btn.classList.add('text-slate-600', 'hover:bg-slate-50');
+                    btn.classList.remove('bg-indigo-50', 'text-indigo-700');
+                }
+            });
+
+            if (category === 'all') {
+                renderGrid(templates);
+            } else {
+                const filtered = templates.filter(t => t.category === category);
+                renderGrid(filtered);
+            }
+        }
+
+        function setupSearch() {
+            const input = document.getElementById('search-input');
+            input.addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                const filtered = templates.filter(t => 
+                    t.title.toLowerCase().includes(term) || 
+                    t.desc.toLowerCase().includes(term) ||
+                    t.category.toLowerCase().includes(term)
+                );
+                renderGrid(filtered);
+                // Reset sidebar active state visually if searching
+                if(term.length > 0) {
+                    document.querySelectorAll('.filter-btn').forEach(btn => {
+                        btn.classList.add('text-slate-600', 'hover:bg-slate-50');
+                        btn.classList.remove('bg-indigo-50', 'text-indigo-700');
+                    });
+                }
+            });
+        }
+
+        // --- Generation Logic (Simulation) ---
+        function handleGenerate(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            
+            const outputArea = document.getElementById('output-area');
+            const spinner = document.getElementById('loading-spinner');
+            
+            outputArea.value = '';
+            spinner.classList.remove('hidden');
+
+            // Simulate API delay
+            setTimeout(() => {
+                spinner.classList.add('hidden');
+                const result = generateMockContent(currentTemplate, data);
+                outputArea.value = result;
+            }, 1200);
+        }
+
+        function generateMockContent(template, data) {
+            // Simple template logic to simulate AI
+            switch(template.id) {
+                case 1: // Blog Intro
+                    return `Here is an engaging introduction for your blog post about "${data.topic}" written in a ${data.tone} tone:\n\nHave you ever wondered why ${data.topic} is taking the world by storm? In today's fast-paced environment, understanding the nuances of ${data.topic} is more crucial than ever. Let's dive deep into what makes this topic so essential.`;
+                case 2: // Insta Caption
+                    const emojis = ["🔥", "✨", "🚀", "💯", "😍"];
+                    const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+                    return `${data.desc} ${randomEmoji}\n.\n.\n.\n#${data.style.replace('y', '')} #vibes #instagood #photooftheday`;
+                case 3: // Cold Email
+                    return `Subject: Quick question about ${data.product}\n\nHi ${data.name},\n\nI hope you're having a great week. I noticed you might be interested in ${data.product} to help achieve your goal of ${data.goal}.\n\nWould you be open to a brief chat next Tuesday?\n\nBest,\n[Your Name]`;
+                case 4: // Tweet
+                    const tags = data.hashtags === 'on' ? ` #${data.subject.replace(/\s/g,'')} #AI #Tech` : '';
+                    return `Just thinking about ${data.subject}. It's absolutely game-changing! What are your thoughts?${tags}`;
+                case 5: // Product Desc
+                    return `Introducing the ${data.name}. Designed for excellence, this product features ${data.features}. Whether you need reliability or style, ${data.name} delivers unmatched quality.`;
+                case 12: // Code Comment
+                    return `// This function handles the logic for processing user input.\n// It validates the data against the schema defined in ${data.lang}.\n// TODO: Add error handling for edge cases.\n${data.code}`;
+                case 14: // Recipe
+                    return `**${data.cuisine} Style Dish**\n\nIngredients:\n- ${data.ingredients}\n- Olive Oil\n- Salt & Pepper\n\nInstructions:\n1. Prepare the ${data.ingredients} by chopping them finely.\n2. Heat oil in a pan over medium heat.\n3. Sauté until golden brown.\n4. Serve hot and enjoy your homemade ${data.cuisine} delight!`;
+                default:
+                    return `Generated content for ${template.title} based on your input:\n\n${Object.values(data).join(' ')}\n\n(This is a simulated response. In a real app, this would connect to an AI API like DeepSeek or OpenAI.)`;
+            }
+        }
+
+        function copyResult() {
+            const copyText = document.getElementById("output-area");
+            copyText.select();
+            document.execCommand("copy");
+            alert("Copied to clipboard!");
+        }
+
+        function clearOutput() {
+            document.getElementById('output-area').value = '';
+        }
+
+        function saveFavorite() {
+            alert("Saved to favorites! (Feature simulation)");
+        }
+
+    </script>
+</body>
+</html>
